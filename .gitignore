@@ -23,6 +23,8 @@ Thumbs.db
 # Large datasets
 datasets/raw/
 datasets/*.csv
+data/raw/*.csv
+data/processed/*.csv
 
 # Temporary files
 *.tmp

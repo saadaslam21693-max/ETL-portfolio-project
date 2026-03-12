@@ -31,10 +31,28 @@ try:
     df["Ship.Date"] = pd.to_datetime(df["Ship.Date"])
     log.info("Converted date column to datetime")
 
+    # --------------------------------
+    # Business Transformations
+    # --------------------------------
+
+    # Profit Margin
+    df["Profit Margin"]= df["Profit"]/df["Sales"]
+
+    # Shipping Delay
+    df["Shipping Days"] = (df["Ship.Date"] - df["Order.Date"]).dt.days
+
+    # Profit Per Unit
+    df["Profit Per Unit"] = df["Profit"] / df["Quantity"]
+
+    # Net Revenue
+    df["Net Sales"] = df["Sales"] - df["Discount"]
+
+    log.info("Business transformations completed")
+
     # ---------------------------
     # Save cleaned dataset
     # ---------------------------
-    df.to_csv("../data/processed/sales_cleaned.csv", index=False)
+    df.to_csv("../data/processed/superstore_cleaned.csv", index=False)
     log.info("Cleaned dataset saved")
 
 except Exception as e:
