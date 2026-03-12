@@ -30,7 +30,23 @@ try:
     df["Order.Date"] = pd.to_datetime(df["Order.Date"])
     df["Ship.Date"] = pd.to_datetime(df["Ship.Date"])
     log.info("Converted date column to datetime")
+    # --------------------------------
+    # Validation Rules
+    # --------------------------------
 
+    # Rule 1: Sales must be non-negative
+    if (df["Sales"] < 0).any():
+        raise ValueError("Negative sales values detected")
+
+    # Rule 2: Quantity must be positive
+    if (df["Quantity"] <= 0).any():
+        raise ValueError("Invalid quantity values detected")
+
+    # Rule 3: Shipping date must be after order date
+    if (df["Ship.Date"] < df["Order.Date"]).any():
+        raise ValueError("Invalid shipping dates detected")
+
+    log.info("Validation checks passed")
     # --------------------------------
     # Business Transformations
     # --------------------------------
