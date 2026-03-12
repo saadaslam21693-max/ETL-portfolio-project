@@ -8,68 +8,82 @@ log.basicConfig(
 
 log.info("Cleaning pipeline started")
 
-# Load dataset
-df = pd.read_csv("../data/raw/superstore.csv")
-try:
-    # ---------------------------
-    # Extract
-    # ---------------------------
-
-    df= pd.read_csv("../data/raw/superstore.csv")
+# --------------------------------
+# Extract
+# --------------------------------
+def extract_data():
+    log.info("Extract step started")
+    df = pd.read_csv("../datasets/superstore.csv")
     log.info(f"Rows loaded: {len(df)}")
-
-    # ---------------------------
-    # Drop useless column
-    # ---------------------------
-    df=df.drop(columns=["记录数"])
-    log.info("Dropped column: 记录数")
-
-    # ---------------------------
-    # Convert date columns
-    # ---------------------------
+    return df
+# --------------------------------
+# Clean
+# --------------------------------
+def clean_data(df):
+    log.info("Cleaning step started")
+    df = df.drop(columns=["记录数"])
     df["Order.Date"] = pd.to_datetime(df["Order.Date"])
     df["Ship.Date"] = pd.to_datetime(df["Ship.Date"])
-    log.info("Converted date column to datetime")
-    # --------------------------------
-    # Validation Rules
-    # --------------------------------
+    log.info("Cleaning completed")
+    return df
 
-    # Rule 1: Sales must be non-negative
-    if (df["Sales"] < 0).any():
-        raise ValueError("Negative sales values detected")
-
-    # Rule 2: Quantity must be positive
-    if (df["Quantity"] <= 0).any():
-        raise ValueError("Invalid quantity values detected")
-
-    # Rule 3: Shipping date must be after order date
-    if (df["Ship.Date"] < df["Order.Date"]).any():
-        raise ValueError("Invalid shipping dates detected")
-
-    log.info("Validation checks passed")
-    # --------------------------------
-    # Business Transformations
-    # --------------------------------
-
-    # Profit Margin
-    df["Profit Margin"]= df["Profit"]/df["Sales"]
-
-    # Shipping Delay
-    df["Shipping Days"] = (df["Ship.Date"] - df["Order.Date"]).dt.days
-
-    # Profit Per Unit
+# --------------------------------
+# Transform
+# --------------------------------
+def transform_data(df):
+    log.info("Transformation step started")
+    df["Profit Margin"] = df["Profit"] / df["Sales"]
+    df["Shipping Days"] = (
+        df["Ship.Date"] - df["Order.Date"]
+    ).dt.days
     df["Profit Per Unit"] = df["Profit"] / df["Quantity"]
-
-    # Net Revenue
     df["Net Sales"] = df["Sales"] - df["Discount"]
+    log.info("Transformation completed")
+    return df
+# --------------------------------
+# Validate
+# --------------------------------
+def validate_data(df):
+    log.info("Validation step started")
+    if (df["Sales"] < 0).any():
+        raise ValueError("Negative sales detected")
+    if (df["Quantity"] <= 0).any():
+        raise ValueError("Invalid quantity detected")
+    if (df["Ship.Date"] < df["Order.Date"]).any():
+        raise ValueError("Invalid shipping date detected")
+    log.info("Validation completed")
+# --------------------------------
+# Load
+# --------------------------------
+def load_data(df):
 
-    log.info("Business transformations completed")
+    log.info("Load step started")
 
-    # ---------------------------
-    # Save cleaned dataset
-    # ---------------------------
-    df.to_csv("../data/processed/superstore_cleaned.csv", index=False)
-    log.info("Cleaned dataset saved")
+    df.to_csv("../outputs/sales_final.csv", index=False)
 
-except Exception as e:
-    log.error(f"Pipeline failed: {str(e)}")
+    log.info("Final dataset exported")
+
+
+# --------------------------------
+# Pipeline Runner
+# --------------------------------
+def main():
+
+    try:
+        df = extract_data()
+        df = clean_data(df)
+        validate_data(df)
+        df = transform_data(df)
+        load_data(df)
+        log.info("ETL pipeline completed successfully")
+
+    except Exception as e:
+
+        log.error(f"Pipeline failed: {str(e)}")
+
+
+# --------------------------------
+# Run pipeline
+# --------------------------------
+if __name__ == "__main__":
+    main()
